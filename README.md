@@ -25,7 +25,7 @@ MediChain is a Java 21+ console application with MySQL 8.0+ JDBC persistence for
 
 ## Project Structure
 
-```text
+```texts
 .
 ├── build_and_run.sh
 ├── config.properties

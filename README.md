@@ -46,10 +46,6 @@ MediChain is a Java 21+ console application with MySQL 8.0+ JDBC persistence for
     └── util/       # AuditLogger, BatchCodeValidator, ConsoleReceiptBuilder, ConsoleTablePrinter, FileDataHandler, GenericReportHelper
 ```
 
-## Prerequisites
-
-- **Java**: JDK 21 or newer
-- **MySQL**: MySQL 8.0+ (optional; falls back to in-memory sample data if offline)
 
 ## Configuration & Running
 

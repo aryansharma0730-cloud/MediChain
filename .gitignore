@@ -1,0 +1,5 @@
+.DS_Store
+bin/
+*.class
+data/wastage_report.csv
+data/backup_report.dat

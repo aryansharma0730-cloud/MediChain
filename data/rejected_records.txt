@@ -1,0 +1,16 @@
+Line 8 [ERROR]: Invalid batch code 'INVALID_CODE_123': Must start with pharmaceutical prefix 'MED-'. (Expected format: MED-YYYY-BXXX) -> INVALID_CODE_123,MED-AMX-500,Amoxicillin,Pfizer,12.00,101,50,2025-01-01,2027-01-01
+Line 9 [REJECTED]: Non-positive quantity -25 for MED-2026-B204
+Line 10 [EXPIRED]: Batch MED-2026-B205 already expired on 2024-01-01
+Line 11 [MALFORMED]: Insufficient columns (4/9) -> MED-2026-B206,INSUFFICIENT_COLUMNS,10.00,101
+Line 8 [ERROR]: Invalid batch code 'INVALID_CODE_123': Must start with pharmaceutical prefix 'MED-'. (Expected format: MED-YYYY-BXXX) -> INVALID_CODE_123,MED-AMX-500,Amoxicillin,Pfizer,12.00,101,50,2025-01-01,2027-01-01
+Line 9 [REJECTED]: Non-positive quantity -25 for MED-2026-B204
+Line 10 [EXPIRED]: Batch MED-2026-B205 already expired on 2024-01-01
+Line 11 [MALFORMED]: Insufficient columns (4/9) -> MED-2026-B206,INSUFFICIENT_COLUMNS,10.00,101
+Line 8 [ERROR]: Invalid batch code 'INVALID_CODE_123': Must start with pharmaceutical prefix 'MED-'. (Expected format: MED-YYYY-BXXX) -> INVALID_CODE_123,MED-AMX-500,Amoxicillin,Pfizer,12.00,101,50,2025-01-01,2027-01-01
+Line 9 [REJECTED]: Non-positive quantity -25 for MED-2026-B204
+Line 10 [EXPIRED]: Batch MED-2026-B205 already expired on 2024-01-01
+Line 11 [MALFORMED]: Insufficient columns (4/9) -> MED-2026-B206,INSUFFICIENT_COLUMNS,10.00,101
+Line 8 [ERROR]: Invalid batch code 'INVALID_CODE_123': Must start with pharmaceutical prefix 'MED-'. (Expected format: MED-YYYY-BXXX) -> INVALID_CODE_123,MED-AMX-500,Amoxicillin,Pfizer,12.00,101,50,2025-01-01,2027-01-01
+Line 9 [REJECTED]: Non-positive quantity -25 for MED-2026-B204
+Line 10 [EXPIRED]: Batch MED-2026-B205 already expired on 2024-01-01
+Line 11 [MALFORMED]: Insufficient columns (4/9) -> MED-2026-B206,INSUFFICIENT_COLUMNS,10.00,101

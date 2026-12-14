@@ -1,0 +1,7 @@
+# MediChain Batch Command Script
+# Parsed via StreamTokenizer automated command engine
+# Syntax: RESTOCK <batchCode> <quantity>
+RESTOCK MED-2026-B101 50
+RESTOCK MED-2026-B102 30
+RESTOCK MED-2026-B103 40
+RESTOCK MED-2026-B104 25

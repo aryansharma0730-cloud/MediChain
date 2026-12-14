@@ -1,0 +1,12 @@
+# MediChain Incoming Stock Import File
+# Format: batchCode,itemCode,itemName,manufacturer,basePrice,pharmacyId,quantity,mfgDate,expDate
+# Note: Lines starting with # are comments and skipped by FileDataHandler
+MED-2026-B201,MED-AMX-500,Amoxicillin 500mg,Pfizer Labs,12.50,101,80,2025-01-15,2027-01-15
+MED-2026-B202,MED-AZT-250,Azithromycin 250mg,Teva Pharma,18.00,103,60,2025-02-10,2027-02-10
+MED-2026-B203,MED-PCM-SYR,Paracetamol Suspension,GSK Consumer,6.50,102,120,2025-03-01,2027-03-01
+# The following lines are intentionally malformed or expired to demonstrate validation and logging to rejected_records.txt:
+INVALID_CODE_123,MED-AMX-500,Amoxicillin,Pfizer,12.00,101,50,2025-01-01,2027-01-01
+MED-2026-B204,MED-MET-850,Metformin 850mg,Merck,8.00,104,-25,2025-01-01,2027-01-01
+MED-2026-B205,MED-AMX-500,Amoxicillin 500mg,Pfizer,12.00,101,40,2023-01-01,2024-01-01
+MED-2026-B206,INSUFFICIENT_COLUMNS,10.00,101
+MED-2026-B207,MED-CIP-500,Ciprofloxacin 500mg,Bayer,14.20,104,95,2025-04-12,2027-04-12

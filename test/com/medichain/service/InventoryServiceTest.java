@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,7 +24,7 @@ class InventoryServiceTest {
         inventoryService = new InventoryService();
         inventoryService.registerPharmacy(new Pharmacy(101, "City Central", "LIC-101", "NY", "555-0101"));
         amoxicillin = new TabletMedicine("MED-AMX-500", "Amoxicillin 500mg", "Pfizer", 12.50, 10, true);
-        inventoryService.addMedicineToCatalog(amoxicillin);
+        inventoryService.addMedicine(amoxicillin);
     }
 
     @Test
@@ -36,7 +37,7 @@ class InventoryServiceTest {
         inventoryService.addBatch(later, 0, 0);
         inventoryService.addBatch(sooner, 0, 1);
 
-        List<MedicineBatch> sorted = inventoryService.getMasterBatchListSortedByFEFO();
+        List<MedicineBatch> sorted = new ArrayList<>(inventoryService.getFEFOSortedBatches());
         assertEquals(2, sorted.size());
         assertEquals("MED-2026-B201", sorted.get(0).getBatchCode());
         assertEquals("MED-2026-B202", sorted.get(1).getBatchCode());

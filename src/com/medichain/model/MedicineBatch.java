@@ -15,6 +15,8 @@ public class MedicineBatch implements Comparable<MedicineBatch> {
     private LocalDate manufacturingDate;
     private LocalDate expiryDate;
     private double purchaseCost;
+    private Integer aisle;
+    private Integer shelf;
 
     public MedicineBatch(String batchCode, MedicalItem item, int pharmacyId, int quantity,
                          LocalDate manufacturingDate, LocalDate expiryDate, double purchaseCost) {
@@ -137,6 +139,22 @@ public class MedicineBatch implements Comparable<MedicineBatch> {
 
     public void setPurchaseCost(double purchaseCost) {
         this.purchaseCost = purchaseCost;
+    }
+
+    public Integer getAisle() {
+        return aisle;
+    }
+
+    public void setAisle(Integer aisle) {
+        this.aisle = aisle;
+    }
+
+    public Integer getShelf() {
+        return shelf;
+    }
+
+    public void setShelf(Integer shelf) {
+        this.shelf = shelf;
     }
 
     @Override

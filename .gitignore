@@ -1,5 +1,6 @@
 .DS_Store
 bin/
 *.class
+config.properties
 data/wastage_report.csv
 data/backup_report.dat

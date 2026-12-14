@@ -74,14 +74,14 @@ public class Main {
         boolean running = true;
         while (running) {
             printMainMenu();
-            System.out.print("Enter your choice (0-13): ");
+            System.out.print("Enter your choice (0-14): ");
             String input = scanner.nextLine().trim();
 
             int choice;
             try {
                 choice = Integer.parseInt(input);
             } catch (NumberFormatException e) {
-                System.out.println("[ERROR] Please enter a valid number from 0 to 13.\n");
+                System.out.println("[ERROR] Please enter a valid number from 0 to 14.\n");
                 continue;
             }
 
@@ -99,6 +99,7 @@ public class Main {
                 case 11 -> handleRegisterNewPharmacy();
                 case 12 -> handleAddNewMedicine();
                 case 13 -> handleAddNewMedicineBatch();
+                case 14 -> handleEditOrDeleteMenu();
                 case 0 -> {
                     System.out.println("\nStopping background monitor...");
                     expiryDaemon.stopDaemon();
@@ -107,7 +108,7 @@ public class Main {
                     System.out.println("MediChain session ended. Goodbye!\n");
                     running = false;
                 }
-                default -> System.out.println("[ERROR] Choice out of range. Please choose between 0 and 13.\n");
+                default -> System.out.println("[ERROR] Choice out of range. Please choose between 0 and 14.\n");
             }
 
             if (running) {
@@ -141,6 +142,7 @@ public class Main {
         System.out.println(" 11. Register New Pharmacy");
         System.out.println(" 12. Add New Medicine to Catalog");
         System.out.println(" 13. Add New Medicine Batch");
+        System.out.println(" 14. Edit / Delete Pharmacy, Medicine, or Batch");
         System.out.println("  0. Exit MediChain");
         System.out.println("--------------------------------------------------------------------");
     }
@@ -274,6 +276,8 @@ public class Main {
     private static void handleDispenseMedicine() {
         System.out.println("\n--- Option 4: Dispense Medicine ---");
         System.out.println("Deducts units from a batch while checking stock availability and expiration date.\n");
+        printAvailablePharmacies();
+        printAvailableBatches();
 
         try {
             System.out.print("Enter Pharmacy ID (e.g. 101): ");
@@ -720,6 +724,8 @@ public class Main {
     private static void handleAddNewMedicineBatch() {
         System.out.println("\n--- Option 13: Add New Medicine Batch ---");
         System.out.println("Creates a new physical inventory batch and persists it to MySQL.\n");
+        printAvailableMedicines();
+        printAvailablePharmacies();
 
         try {
             System.out.print("Enter Batch Code (format MED-YYYY-BXXX, e.g. MED-2026-B201): ");
@@ -781,6 +787,151 @@ public class Main {
             System.out.println("[ERROR] Invalid date format. Use YYYY-MM-DD (e.g. 2026-12-31).");
         } catch (NumberFormatException e) {
             System.out.println("[ERROR] Numeric field (Pharmacy ID, Quantity, Cost, Aisle/Shelf) is invalid.");
+        }
+    }
+
+    private static void printAvailablePharmacies() {
+        System.out.println("Available Pharmacies:");
+        for (Pharmacy p : inventoryService.getPharmacyRegistry().values()) {
+            System.out.printf("  - ID %d: %s (%s)%n", p.getId(), p.getName(), p.getCity());
+        }
+        System.out.println();
+    }
+
+    private static void printAvailableMedicines() {
+        System.out.println("Available Medicines:");
+        for (MedicalItem m : inventoryService.getMedicineCatalog()) {
+            System.out.printf("  - %s: %s (%s)%n", m.getItemCode(), m.getItemName(), m.getManufacturer());
+        }
+        System.out.println();
+    }
+
+    private static void printAvailableBatches() {
+        System.out.println("Available Batches:");
+        for (MedicineBatch b : inventoryService.getMasterBatchList()) {
+            System.out.printf("  - %s | Pharm %d | %s | Qty: %d | Exp: %s%n",
+                    b.getBatchCode(), b.getPharmacyId(),
+                    b.getItem() != null ? b.getItem().getItemCode() : "N/A",
+                    b.getQuantity(), b.getExpiryDate());
+        }
+        System.out.println();
+    }
+
+    private static void handleEditOrDeleteMenu() {
+        System.out.println("\n--- Option 14: Edit / Delete Pharmacy, Medicine, or Batch ---");
+        System.out.println("  1. Edit Pharmacy");
+        System.out.println("  2. Delete Pharmacy");
+        System.out.println("  3. Edit Medicine");
+        System.out.println("  4. Delete Medicine");
+        System.out.println("  5. Edit Batch");
+        System.out.println("  6. Delete Batch");
+        System.out.print("Choose an action (1-6): ");
+        String sub = scanner.nextLine().trim();
+
+        try {
+            switch (sub) {
+                case "1" -> {
+                    printAvailablePharmacies();
+                    System.out.print("Enter Pharmacy ID to edit: ");
+                    int id = Integer.parseInt(scanner.nextLine().trim());
+                    Pharmacy existing = inventoryService.getPharmacyRegistry().get(id);
+                    if (existing == null) {
+                        System.out.println("[ERROR] Pharmacy not found.");
+                        return;
+                    }
+                    System.out.printf("New Name (ENTER to keep '%s'): ", existing.getName());
+                    String name = scanner.nextLine().trim();
+                    if (!name.isEmpty()) existing.setName(name);
+                    System.out.printf("New City (ENTER to keep '%s'): ", existing.getCity());
+                    String city = scanner.nextLine().trim();
+                    if (!city.isEmpty()) existing.setCity(city);
+                    System.out.printf("New Contact (ENTER to keep '%s'): ", existing.getContactNumber());
+                    String contact = scanner.nextLine().trim();
+                    if (!contact.isEmpty()) existing.setContactNumber(contact);
+                    new com.medichain.dao.PharmacyDAO().updatePharmacy(existing);
+                    System.out.println("[SUCCESS] Pharmacy updated.");
+                }
+                case "2" -> {
+                    printAvailablePharmacies();
+                    System.out.print("Enter Pharmacy ID to delete: ");
+                    int id = Integer.parseInt(scanner.nextLine().trim());
+                    if (new com.medichain.dao.PharmacyDAO().deletePharmacy(id)) {
+                        inventoryService.getPharmacyRegistry().remove(id);
+                        System.out.println("[SUCCESS] Pharmacy deleted.");
+                    } else {
+                        System.out.println("[ERROR] Pharmacy not found.");
+                    }
+                }
+                case "3" -> {
+                    printAvailableMedicines();
+                    System.out.print("Enter Item Code to edit: ");
+                    String code = scanner.nextLine().trim().toUpperCase();
+                    Optional<MedicalItem> opt = inventoryService.findMedicineByCode(code);
+                    if (opt.isEmpty()) {
+                        System.out.println("[ERROR] Medicine not found.");
+                        return;
+                    }
+                    MedicalItem item = opt.get();
+                    System.out.printf("New Name (ENTER to keep '%s'): ", item.getItemName());
+                    String name = scanner.nextLine().trim();
+                    if (!name.isEmpty()) item.setItemName(name);
+                    System.out.printf("New Base Price (ENTER to keep %.2f): ", item.getBasePrice());
+                    String priceIn = scanner.nextLine().trim();
+                    if (!priceIn.isEmpty()) item.setBasePrice(Double.parseDouble(priceIn));
+                    new com.medichain.dao.MedicineDAO().updateMedicine(item);
+                    System.out.println("[SUCCESS] Medicine updated.");
+                }
+                case "4" -> {
+                    printAvailableMedicines();
+                    System.out.print("Enter Item Code to delete: ");
+                    String code = scanner.nextLine().trim().toUpperCase();
+                    if (new com.medichain.dao.MedicineDAO().deleteMedicine(code)) {
+                        inventoryService.getMedicineCatalog().removeIf(m -> m.getItemCode().equalsIgnoreCase(code));
+                        System.out.println("[SUCCESS] Medicine deleted.");
+                    } else {
+                        System.out.println("[ERROR] Medicine not found.");
+                    }
+                }
+                case "5" -> {
+                    printAvailableBatches();
+                    System.out.print("Enter Batch Code to edit: ");
+                    String batchCode = scanner.nextLine().trim();
+                    System.out.print("Enter Pharmacy ID: ");
+                    int pharmId = Integer.parseInt(scanner.nextLine().trim());
+                    MedicineBatch target = inventoryService.getMasterBatchList().stream()
+                            .filter(b -> b.getBatchCode().equalsIgnoreCase(batchCode) && b.getPharmacyId() == pharmId)
+                            .findFirst().orElse(null);
+                    if (target == null) {
+                        System.out.println("[ERROR] Batch not found.");
+                        return;
+                    }
+                    System.out.printf("New Quantity (ENTER to keep %d): ", target.getQuantity());
+                    String qtyIn = scanner.nextLine().trim();
+                    if (!qtyIn.isEmpty()) target.setQuantity(Integer.parseInt(qtyIn));
+                    System.out.printf("New Purchase Cost (ENTER to keep %.2f): ", target.getPurchaseCost());
+                    String costIn = scanner.nextLine().trim();
+                    if (!costIn.isEmpty()) target.setPurchaseCost(Double.parseDouble(costIn));
+                    new com.medichain.dao.BatchDAO().updateBatch(target);
+                    System.out.println("[SUCCESS] Batch updated.");
+                }
+                case "6" -> {
+                    printAvailableBatches();
+                    System.out.print("Enter Batch Code to delete: ");
+                    String batchCode = scanner.nextLine().trim();
+                    System.out.print("Enter Pharmacy ID: ");
+                    int pharmId = Integer.parseInt(scanner.nextLine().trim());
+                    if (new com.medichain.dao.BatchDAO().deleteBatch(batchCode, pharmId)) {
+                        inventoryService.getMasterBatchList().removeIf(
+                                b -> b.getBatchCode().equalsIgnoreCase(batchCode) && b.getPharmacyId() == pharmId);
+                        System.out.println("[SUCCESS] Batch deleted.");
+                    } else {
+                        System.out.println("[ERROR] Batch not found.");
+                    }
+                }
+                default -> System.out.println("[ERROR] Invalid choice.");
+            }
+        } catch (Exception e) {
+            System.out.println("[ERROR] Operation failed: " + e.getMessage());
         }
     }
 }

@@ -800,7 +800,7 @@ public class Main {
 
     private static void printAvailableMedicines() {
         System.out.println("Available Medicines:");
-        for (MedicalItem m : inventoryService.getMedicineCatalog()) {
+        for (MedicalItem m : inventoryService.getMedicineCatalog().values()) {
             System.out.printf("  - %s: %s (%s)%n", m.getItemCode(), m.getItemName(), m.getManufacturer());
         }
         System.out.println();
@@ -808,7 +808,7 @@ public class Main {
 
     private static void printAvailableBatches() {
         System.out.println("Available Batches:");
-        for (MedicineBatch b : inventoryService.getMasterBatchList()) {
+        for (MedicineBatch b : inventoryService.getAllBatches()) {
             System.out.printf("  - %s | Pharm %d | %s | Qty: %d | Exp: %s%n",
                     b.getBatchCode(), b.getPharmacyId(),
                     b.getItem() != null ? b.getItem().getItemCode() : "N/A",
@@ -886,7 +886,7 @@ public class Main {
                     System.out.print("Enter Item Code to delete: ");
                     String code = scanner.nextLine().trim().toUpperCase();
                     if (new com.medichain.dao.MedicineDAO().deleteMedicine(code)) {
-                        inventoryService.getMedicineCatalog().removeIf(m -> m.getItemCode().equalsIgnoreCase(code));
+                        inventoryService.getMedicineCatalog().remove(code);
                         System.out.println("[SUCCESS] Medicine deleted.");
                     } else {
                         System.out.println("[ERROR] Medicine not found.");
@@ -898,7 +898,7 @@ public class Main {
                     String batchCode = scanner.nextLine().trim();
                     System.out.print("Enter Pharmacy ID: ");
                     int pharmId = Integer.parseInt(scanner.nextLine().trim());
-                    MedicineBatch target = inventoryService.getMasterBatchList().stream()
+                    MedicineBatch target = inventoryService.getAllBatches().stream()
                             .filter(b -> b.getBatchCode().equalsIgnoreCase(batchCode) && b.getPharmacyId() == pharmId)
                             .findFirst().orElse(null);
                     if (target == null) {
@@ -921,7 +921,7 @@ public class Main {
                     System.out.print("Enter Pharmacy ID: ");
                     int pharmId = Integer.parseInt(scanner.nextLine().trim());
                     if (new com.medichain.dao.BatchDAO().deleteBatch(batchCode, pharmId)) {
-                        inventoryService.getMasterBatchList().removeIf(
+                        inventoryService.getAllBatches().removeIf(
                                 b -> b.getBatchCode().equalsIgnoreCase(batchCode) && b.getPharmacyId() == pharmId);
                         System.out.println("[SUCCESS] Batch deleted.");
                     } else {

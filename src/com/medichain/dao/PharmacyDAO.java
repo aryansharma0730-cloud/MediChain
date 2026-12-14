@@ -47,6 +47,31 @@ public class PharmacyDAO {
         }
     }
 
+    public boolean updatePharmacy(Pharmacy pharmacy) throws SQLException {
+        if (pharmacy == null) return false;
+        String sql = "UPDATE pharmacies SET name = ?, license_number = ?, city = ?, contact_number = ? WHERE pharmacy_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, pharmacy.getName());
+            ps.setString(2, pharmacy.getLicenseNumber());
+            ps.setString(3, pharmacy.getCity());
+            ps.setString(4, pharmacy.getContactNumber());
+            ps.setInt(5, pharmacy.getId());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean deletePharmacy(int pharmacyId) throws SQLException {
+        String sql = "DELETE FROM pharmacies WHERE pharmacy_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, pharmacyId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public List<Pharmacy> findAllPharmacies() throws SQLException {
         List<Pharmacy> pharmacies = new ArrayList<>();
         String sql = "SELECT pharmacy_id, name, license_number, city, contact_number " +

@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,8 +20,8 @@ public class BatchDAO {
     public boolean insertBatch(MedicineBatch batch) throws SQLException {
         if (batch == null) return false;
 
-        String sql = "INSERT INTO medicine_batches (batch_code, item_code, item_name, manufacturer, " +
-                     "pharmacy_id, quantity, mfg_date, expiry_date, purchase_cost) " +
+        String sql = "INSERT INTO medicine_batches (batch_code, item_code, " +
+                     "pharmacy_id, quantity, mfg_date, expiry_date, purchase_cost, aisle, shelf) " +
                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection();
@@ -28,13 +29,13 @@ public class BatchDAO {
 
             ps.setString(1, batch.getBatchCode());
             ps.setString(2, batch.getItem() != null ? batch.getItem().getItemCode() : "N/A");
-            ps.setString(3, batch.getItem() != null ? batch.getItem().getItemName() : "N/A");
-            ps.setString(4, batch.getItem() != null ? batch.getItem().getManufacturer() : "N/A");
-            ps.setInt(5, batch.getPharmacyId());
-            ps.setInt(6, batch.getQuantity());
-            ps.setDate(7, Date.valueOf(batch.getManufacturingDate()));
-            ps.setDate(8, Date.valueOf(batch.getExpiryDate()));
-            ps.setDouble(9, batch.getPurchaseCost());
+            ps.setInt(3, batch.getPharmacyId());
+            ps.setInt(4, batch.getQuantity());
+            ps.setDate(5, Date.valueOf(batch.getManufacturingDate()));
+            ps.setDate(6, Date.valueOf(batch.getExpiryDate()));
+            ps.setDouble(7, batch.getPurchaseCost());
+            setNullableInt(ps, 8, batch.getAisle());
+            setNullableInt(ps, 9, batch.getShelf());
 
             return ps.executeUpdate() > 0;
         }
@@ -43,8 +44,8 @@ public class BatchDAO {
     public boolean upsertBatchQuantity(MedicineBatch batch) throws SQLException {
         if (batch == null) return false;
 
-        String sql = "INSERT INTO medicine_batches (batch_code, item_code, item_name, manufacturer, " +
-                     "pharmacy_id, quantity, mfg_date, expiry_date, purchase_cost) " +
+        String sql = "INSERT INTO medicine_batches (batch_code, item_code, " +
+                     "pharmacy_id, quantity, mfg_date, expiry_date, purchase_cost, aisle, shelf) " +
                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) " +
                      "ON DUPLICATE KEY UPDATE quantity = quantity + VALUES(quantity)";
 
@@ -53,21 +54,49 @@ public class BatchDAO {
 
             ps.setString(1, batch.getBatchCode());
             ps.setString(2, batch.getItem() != null ? batch.getItem().getItemCode() : "N/A");
-            ps.setString(3, batch.getItem() != null ? batch.getItem().getItemName() : "N/A");
-            ps.setString(4, batch.getItem() != null ? batch.getItem().getManufacturer() : "N/A");
-            ps.setInt(5, batch.getPharmacyId());
-            ps.setInt(6, batch.getQuantity());
-            ps.setDate(7, Date.valueOf(batch.getManufacturingDate()));
-            ps.setDate(8, Date.valueOf(batch.getExpiryDate()));
-            ps.setDouble(9, batch.getPurchaseCost());
+            ps.setInt(3, batch.getPharmacyId());
+            ps.setInt(4, batch.getQuantity());
+            ps.setDate(5, Date.valueOf(batch.getManufacturingDate()));
+            ps.setDate(6, Date.valueOf(batch.getExpiryDate()));
+            ps.setDouble(7, batch.getPurchaseCost());
+            setNullableInt(ps, 8, batch.getAisle());
+            setNullableInt(ps, 9, batch.getShelf());
 
             return ps.executeUpdate() > 0;
         }
     }
 
+    public boolean updateBatch(MedicineBatch batch) throws SQLException {
+        if (batch == null) return false;
+        String sql = "UPDATE medicine_batches SET quantity = ?, expiry_date = ?, purchase_cost = ?, " +
+                     "aisle = ?, shelf = ? WHERE batch_code = ? AND pharmacy_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, batch.getQuantity());
+            ps.setDate(2, Date.valueOf(batch.getExpiryDate()));
+            ps.setDouble(3, batch.getPurchaseCost());
+            setNullableInt(ps, 4, batch.getAisle());
+            setNullableInt(ps, 5, batch.getShelf());
+            ps.setString(6, batch.getBatchCode());
+            ps.setInt(7, batch.getPharmacyId());
+
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    private void setNullableInt(PreparedStatement ps, int index, Integer value) throws SQLException {
+        if (value != null) {
+            ps.setInt(index, value);
+        } else {
+            ps.setNull(index, Types.INTEGER);
+        }
+    }
+
     public Optional<MedicineBatch> findByBatchCode(String batchCode, int pharmacyId) throws SQLException {
-        String sql = "SELECT b.batch_code, b.item_code, b.item_name, b.manufacturer, b.pharmacy_id, b.quantity, " +
-                     "b.mfg_date, b.expiry_date, b.purchase_cost, m.dosage_form, m.base_price " +
+        String sql = "SELECT b.batch_code, b.item_code, m.item_name, m.manufacturer, b.pharmacy_id, b.quantity, " +
+                     "b.mfg_date, b.expiry_date, b.purchase_cost, b.aisle, b.shelf, m.dosage_form, m.base_price " +
                      "FROM medicine_batches b " +
                      "LEFT JOIN medicines m ON b.item_code = m.item_code " +
                      "WHERE b.batch_code = ? AND b.pharmacy_id = ?";
@@ -89,8 +118,8 @@ public class BatchDAO {
 
     public List<MedicineBatch> findAllBatches() throws SQLException {
         List<MedicineBatch> batches = new ArrayList<>();
-        String sql = "SELECT b.batch_code, b.item_code, b.item_name, b.manufacturer, b.pharmacy_id, b.quantity, " +
-                     "b.mfg_date, b.expiry_date, b.purchase_cost, m.dosage_form, m.base_price " +
+        String sql = "SELECT b.batch_code, b.item_code, m.item_name, m.manufacturer, b.pharmacy_id, b.quantity, " +
+                     "b.mfg_date, b.expiry_date, b.purchase_cost, b.aisle, b.shelf, m.dosage_form, m.base_price " +
                      "FROM medicine_batches b " +
                      "LEFT JOIN medicines m ON b.item_code = m.item_code " +
                      "ORDER BY b.expiry_date ASC";
@@ -152,6 +181,13 @@ public class BatchDAO {
         LocalDate expDate = expSqlDate != null ? expSqlDate.toLocalDate() : LocalDate.now().plusMonths(6);
 
         MedicalItem item = MedicineDAO.reconstructMedicalItem(itemCode, itemName, mfg, dosageForm, basePrice);
-        return new MedicineBatch(code, item, pharmacyId, quantity, mfgDate, expDate, cost);
+        MedicineBatch batch = new MedicineBatch(code, item, pharmacyId, quantity, mfgDate, expDate, cost);
+        Object aisleObj = rs.getObject("aisle");
+        Object shelfObj = rs.getObject("shelf");
+        if (aisleObj != null && shelfObj != null) {
+            batch.setAisle(((Number) aisleObj).intValue());
+            batch.setShelf(((Number) shelfObj).intValue());
+        }
+        return batch;
     }
 }
